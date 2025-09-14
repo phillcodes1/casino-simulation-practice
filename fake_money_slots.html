@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fake Money Casino</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #222;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: gold;
+    }
+    #slots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      font-size: 2em;
+      margin: 20px auto;
+      width: fit-content;
+    }
+    .reel {
+      background: #333;
+      padding: 10px;
+      border-radius: 10px;
+      min-width: 60px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      margin: 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+    }
+    .spin-btn {
+      background: gold;
+      color: #222;
+    }
+    .reset-btn {
+      background: crimson;
+      color: #fff;
+    }
+    #balance {
+      font-size: 1.5em;
+      margin-top: 20px;
+    }
+    .log {
+      margin-top: 20px;
+      font-style: italic;
+      color: #bbb;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 Fake Money Casino 🎰</h1>
+  <p>Practice gambling without losing real money!</p>
+  
+  <div id="slots">
+    <div class="reel">❓</div>
+    <div class="reel">❓</div>
+    <div class="reel">❓</div>
+    <div class="reel">❓</div>
+    <div class="reel">❓</div>
+  </div>
+
+  <button class="spin-btn" onclick="spinSlot()">Spin (Bet 10)</button>
+  <button class="reset-btn" onclick="resetBalance()">Reset Balance</button>
+
+  <div id="balance">Balance: 100</div>
+
+  <div class="log" id="log"></div>
+
+  <script>
+    let balance = 100;
+    const symbols = ["🍒", "🍋", "⭐", "7️⃣", "🍀"];
+
+    function spinSlot() {
+      if (balance < 10) {
+        document.getElementById("log").innerText = "Not enough credits! Reset to play again.";
+        return;
+      }
+
+      balance -= 10;
+      const reels = document.querySelectorAll(".reel");
+      document.getElementById("log").innerText = "Spinning...";
+
+      let spins = 15; // number of frames in animation
+      let interval = setInterval(() => {
+        reels.forEach(r => {
+          let randomSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+          r.innerText = randomSymbol;
+        });
+        spins--;
+        if (spins <= 0) {
+          clearInterval(interval);
+          stopReels(reels);
+        }
+      }, 100);
+    }
+
+    function stopReels(reels) {
+      let results = [];
+      reels.forEach(r => {
+        let finalSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+        r.innerText = finalSymbol;
+        results.push(finalSymbol);
+      });
+
+      // Evaluate winnings
+      let counts = {};
+      results.forEach(sym => counts[sym] = (counts[sym] || 0) + 1);
+
+      let winText = "You lost this round.";
+      if (Object.values(counts).includes(5)) {
+        balance += 200;
+        winText = "Mega Jackpot! 200 credits!";
+      } else if (Object.values(counts).includes(4)) {
+        balance += 100;
+        winText = "Jackpot! 100 credits!";
+      } else if (Object.values(counts).includes(3)) {
+        balance += 50;
+        winText = "Nice! 50 credits!";
+      } else if (Object.values(counts).includes(2)) {
+        balance += 20;
+        winText = "Matched 2! 20 credits!";
+      }
+
+      document.getElementById("log").innerText = winText;
+      document.getElementById("balance").innerText = "Balance: " + balance;
+    }
+
+    function resetBalance() {
+      balance = 100;
+      document.getElementById("balance").innerText = "Balance: " + balance;
+      document.getElementById("log").innerText = "Balance reset to 100.";
+      document.querySelectorAll(".reel").forEach(r => r.innerText = "❓");
+    }
+  </script>
+</body>
+</html>
